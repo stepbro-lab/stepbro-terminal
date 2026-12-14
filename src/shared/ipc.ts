@@ -41,6 +41,7 @@ export interface InvokeMap {
   'projects:hide': (path: string) => Project[]
   'projects:reorder': (paths: string[]) => Project[]
   'projects:openFolder': (path: string) => void
+  'projects:home': () => string
   'history:list': () => HistorySession[]
   'history:details': (projectPath: string, sessionId: string) => TranscriptDetails
   'history:live': () => LiveClaude[]

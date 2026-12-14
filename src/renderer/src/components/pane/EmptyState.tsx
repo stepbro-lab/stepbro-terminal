@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { FolderPlus } from 'lucide-react'
 import { useData } from '@/stores/data'
 import { useUi } from '@/stores/ui'
-import { addDroppedFolders, addProject } from '@/lib/actions'
+import { addDroppedFolders, addHomeProject, addProject } from '@/lib/actions'
 import { useFolderDrop } from '@/lib/folderDrop'
 import { useBinding } from '@/lib/shortcuts'
 import { Keys } from '../Keys'
@@ -37,7 +37,10 @@ export function EmptyState() {
       <div {...drop.props} className="relative flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
         <LogoMark size={72} />
         <div className="text-[14px] text-secondary">{t('Pick a folder, or drag one in, and stepbro terminal opens a shell in it.')}</div>
-        <button className="btn btn-primary" onClick={() => void addProject()}>{t('Choose folder')}</button>
+        <div className="flex items-center gap-2">
+          <button className="btn btn-primary" onClick={() => void addProject()}>{t('Choose folder')}</button>
+          <button className="btn btn-secondary" onClick={() => void addHomeProject()}>{t('Use my home folder')}</button>
+        </div>
         {hint}
       </div>
     )

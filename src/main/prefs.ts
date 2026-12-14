@@ -40,6 +40,11 @@ function file(): string {
   return path.join(app.getPath('userData'), 'prefs.json')
 }
 
+/** False on the very first launch, before the app has saved any settings. */
+export function hasSavedPrefs(): boolean {
+  return fs.existsSync(file())
+}
+
 export function loadPrefs(): Prefs {
   let text: string | null = null
   try {

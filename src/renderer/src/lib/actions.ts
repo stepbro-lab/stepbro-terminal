@@ -200,6 +200,10 @@ export async function addProjectPath(p: string): Promise<void> {
   await newShell(path)
 }
 
+export async function addHomeProject(): Promise<void> {
+  await addProjectPath(await window.step.invoke('projects:home'))
+}
+
 export async function addDroppedFolders(paths: string[]): Promise<void> {
   for (const p of paths) await addProjectPath(p)
 }

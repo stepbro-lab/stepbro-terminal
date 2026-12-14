@@ -72,6 +72,7 @@ export const es: Record<string, string> = {
   'Add Project…': 'Añadir proyecto…',
   'Add project folder': 'Añadir carpeta de proyecto',
   'Choose folder': 'Elegir carpeta',
+  'Use my home folder': 'Usar mi carpeta personal',
   'Choose a folder': 'Elige una carpeta',
   'Choose…': 'Elegir…',
   'Drop to add folder': 'Suelta para añadir la carpeta',

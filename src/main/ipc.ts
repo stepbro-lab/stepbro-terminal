@@ -1,5 +1,6 @@
 import { app, clipboard, dialog, ipcMain, Menu, shell } from 'electron'
 import fs from 'node:fs'
+import { homedir } from 'node:os'
 import type { CreateRequest, InvokeMap, SendMap } from '@shared/ipc'
 import type { MenuItemSpec, Session } from '@shared/types'
 import { hostLogPath, normalizeProjectPath, stepDir } from '@shared/paths'
@@ -90,6 +91,7 @@ export function registerIpc(ctx: Ctx): void {
     ctx.emitProjects()
     return projects
   })
+  handle('projects:home', () => normalizeProjectPath(homedir()))
   handle('projects:openFolder', (p) => {
     void shell.openPath(p)
   })

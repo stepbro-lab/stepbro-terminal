@@ -7,7 +7,7 @@ import type { EventMap, EventName } from '@shared/ipc'
 import type { BrowserOp, HostState, Prefs, Session, Note, Handoff, TopitoSay, WorkspaceOp, WorkspaceResult } from '@shared/types'
 import { HostClient } from './host/HostClient'
 import { ensureHost, requestHostShutdown } from './host/launcher'
-import { flushWorkspace, loadPrefs, savePrefs } from './prefs'
+import { flushWorkspace, hasSavedPrefs, loadPrefs, savePrefs } from './prefs'
 import { shellEnv } from './shellEnv'
 import { detectPresets } from './presets/detect'
 import { HistoryIndex } from './claude/history'
@@ -143,6 +143,7 @@ async function boot(): Promise<void> {
   ensureWindowsShortcut()
   migrateUserData()
 
+  const firstLaunch = !hasSavedPrefs()
   const prefs = loadPrefs()
   const env: NodeJS.ProcessEnv = { ...process.env }
   const history = new HistoryIndex(join(claudeDir(), 'history.jsonl'))
@@ -308,6 +309,8 @@ async function boot(): Promise<void> {
   ctx.pendingFolders.push(...folderArgs(process.argv, process.cwd(), [app.getAppPath(), process.execPath]), ...onlyFolders(earlyFolders, process.cwd()))
   earlyFolders.length = 0
   for (const u of earlyUrls.splice(0)) handleStepUrl(ctx, u)
+  // Like other terminals, the first launch starts in the home folder instead of asking for one.
+  if (firstLaunch && !ctx.pendingFolders.length && !ctx.pendingWorkspaces.length) ctx.pendingFolders.push(os.homedir())
   envLoaded = shellEnvironment.then((loaded) => {
     ctx.env = loaded
     ctx.refreshPresets()
