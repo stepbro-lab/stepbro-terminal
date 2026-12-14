@@ -75,7 +75,7 @@ describe('agents typed inside a shell', () => {
   it('gives cmd doskey macros', () => {
     expect(shellArgsWithAgents('cmd.exe', [], w, 'win32')).toEqual([
       '/k',
-      'doskey claude="%STEP_REAL_CLAUDE%" --settings "%STEP_HOOKS_SETTINGS%" --mcp-config "%STEP_MCP_CONFIG%" $*'
+      'doskey claude="%STEP_REAL_CLAUDE%" --settings "%STEP_HOOKS_SETTINGS%" --mcp-config="%STEP_MCP_CONFIG%" $*'
     ])
   })
 
@@ -95,7 +95,7 @@ describe('agents typed inside a shell', () => {
     writeShims(tmp)
     const claude = fs.readFileSync(path.join(tmp, 'claude'), 'utf8')
     expect(claude.startsWith('#!/bin/sh')).toBe(true)
-    expect(claude).toContain('exec "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config "$STEP_MCP_CONFIG" "$@"')
+    expect(claude).toContain('exec "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config="$STEP_MCP_CONFIG" "$@"')
     expect(fs.readFileSync(path.join(tmp, 'codex'), 'utf8')).toContain('mcp_servers.stepbro.url=')
   })
 })
@@ -135,7 +135,7 @@ describe('posix shells define the agent functions', () => {
     writeShims(tmp)
     const zshrc = fs.readFileSync(path.join(tmp, 'zsh', '.zshrc'), 'utf8')
     expect(zshrc).toContain('. "$ZDOTDIR/.zshrc"')
-    expect(zshrc).toContain('claude() { "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config "$STEP_MCP_CONFIG" "$@"; }')
+    expect(zshrc).toContain('claude() { "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config="$STEP_MCP_CONFIG" "$@"; }')
     expect(fs.readFileSync(path.join(tmp, 'zsh', '.zshenv'), 'utf8')).toContain('.zshenv')
     const bash = fs.readFileSync(path.join(tmp, 'bash', 'rc'), 'utf8')
     expect(bash).toContain('"$HOME/.bash_profile"')
@@ -153,8 +153,9 @@ describe('posix shells define the agent functions', () => {
     const posix = (p: string): string => p.replace(/\\/g, '/')
     const env = { ...process.env, HOME: posix(tmp), STEP_REAL_CLAUDE: posix(fake), STEP_HOOKS_SETTINGS: '/h/s.json', STEP_MCP_CONFIG: '/h/s.mcp.json', STEP_MCP_URL: 'http://h/mcp' }
     const args = posixShellWithAgents(bash, ['-l'], w, env as Record<string, string>, tmp).map(posix)
-    const r = spawnSync(bash, args, { env, input: 'claude --version\nexit\n', encoding: 'utf8' })
-    expect(r.stdout).toContain('ARGS:--settings /h/s.json --mcp-config /h/s.mcp.json --version')
+    const r = spawnSync(bash, args, { env, input: 'claude --version\nclaude mcp list\nexit\n', encoding: 'utf8' })
+    expect(r.stdout).toContain('ARGS:--settings /h/s.json --mcp-config=/h/s.mcp.json --version')
+    expect(r.stdout).toContain('ARGS:--settings /h/s.json --mcp-config=/h/s.mcp.json mcp list')
   })
 })
 

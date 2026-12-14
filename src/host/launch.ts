@@ -204,7 +204,7 @@ export function shellArgsWithAgents(file: string, args: string[], w: AgentWrap, 
   if (base === 'powershell' || base === 'pwsh') {
     if (args.some((a) => /^-(c|command|f|file|encodedcommand)$/i.test(a))) return args
     const defs: string[] = [POWERSHELL_CWD]
-    if (w.claude) defs.push('function claude { & $env:STEP_REAL_CLAUDE --settings $env:STEP_HOOKS_SETTINGS --mcp-config $env:STEP_MCP_CONFIG @args }')
+    if (w.claude) defs.push('function claude { & $env:STEP_REAL_CLAUDE --settings $env:STEP_HOOKS_SETTINGS "--mcp-config=$env:STEP_MCP_CONFIG" @args }')
     if (w.codex) defs.push('function codex { & $env:STEP_REAL_CODEX -c $env:STEP_CODEX_MCP_ARG @args }')
     return [...args, '-NoExit', '-Command', defs.join('; ')]
   }
@@ -212,7 +212,7 @@ export function shellArgsWithAgents(file: string, args: string[], w: AgentWrap, 
     if (args.some((a) => /^\/[kc]$/i.test(a))) return args
     if (env) env['PROMPT'] = '$E]9;9;$P$E\\' + (env['PROMPT'] || '$P$G')
     const macros: string[] = []
-    if (w.claude) macros.push('doskey claude="%STEP_REAL_CLAUDE%" --settings "%STEP_HOOKS_SETTINGS%" --mcp-config "%STEP_MCP_CONFIG%" $*')
+    if (w.claude) macros.push('doskey claude="%STEP_REAL_CLAUDE%" --settings "%STEP_HOOKS_SETTINGS%" --mcp-config="%STEP_MCP_CONFIG%" $*')
     if (w.codex) macros.push('doskey codex="%STEP_REAL_CODEX%" -c %STEP_CODEX_MCP_ARG% $*')
     return macros.length ? [...args, '/k', macros.join(' & ')] : args
   }
@@ -223,7 +223,8 @@ const POWERSHELL_CWD =
   "$global:__stepPrompt = $function:prompt; function global:prompt { $s = & $global:__stepPrompt; $l = $executionContext.SessionState.Path.CurrentLocation; if ($l.Provider.Name -eq 'FileSystem') { [Console]::Write([char]27 + ']9;9;' + $l.ProviderPath + [char]27 + [char]92) }; $s }"
 
 // Functions beat PATH: macOS's login zsh runs path_helper, which reorders it.
-const POSIX_FUNCTIONS = `if [ -n "$STEP_REAL_CLAUDE" ]; then claude() { "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config "$STEP_MCP_CONFIG" "$@"; }; fi
+// --mcp-config takes several files; with "=" it stops at one and leaves `claude mcp add` and the like alone.
+const POSIX_FUNCTIONS = `if [ -n "$STEP_REAL_CLAUDE" ]; then claude() { "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config="$STEP_MCP_CONFIG" "$@"; }; fi
 if [ -n "$STEP_REAL_CODEX" ]; then codex() { "$STEP_REAL_CODEX" -c "mcp_servers.stepbro.url=\\"$STEP_MCP_URL\\"" "$@"; }; fi
 `
 
@@ -269,7 +270,7 @@ export function writeShims(binDir: string): void {
   }
   write(
     'claude',
-    '#!/bin/sh\nif [ -z "$STEP_REAL_CLAUDE" ]; then echo "claude: not found" >&2; exit 127; fi\nexec "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config "$STEP_MCP_CONFIG" "$@"\n',
+    '#!/bin/sh\nif [ -z "$STEP_REAL_CLAUDE" ]; then echo "claude: not found" >&2; exit 127; fi\nexec "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config="$STEP_MCP_CONFIG" "$@"\n',
     0o755
   )
   write(
@@ -297,7 +298,7 @@ ${POSIX_FUNCTIONS}${BASH_CWD}`
     'fish/init.fish',
     `# stepbro terminal: the agent commands for this session.
 if set -q STEP_REAL_CLAUDE
-    function claude; "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config "$STEP_MCP_CONFIG" $argv; end
+    function claude; "$STEP_REAL_CLAUDE" --settings "$STEP_HOOKS_SETTINGS" --mcp-config="$STEP_MCP_CONFIG" $argv; end
 end
 if set -q STEP_REAL_CODEX
     function codex; "$STEP_REAL_CODEX" -c "mcp_servers.stepbro.url=\\"$STEP_MCP_URL\\"" $argv; end
