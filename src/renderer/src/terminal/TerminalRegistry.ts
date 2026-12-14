@@ -527,6 +527,13 @@ class TerminalRegistry {
     }
     const mac = window.step.platform === 'darwin'
     const mod = mac ? ev.metaKey : ev.ctrlKey
+    // As in Terminal.app and iTerm2: Ctrl+U, which shells and agents read as deleting the line.
+    if (mac && ev.metaKey && ev.key === 'Backspace' && !ev.ctrlKey && !ev.altKey && !ev.shiftKey) {
+      ev.preventDefault()
+      window.step.send('host:input', e.id, encoder.encode('\x15'))
+      this.noteInput(e, '\x15')
+      return false
+    }
     if (!mac && ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === 'c') {
       this.copySelection(e)
       return false
