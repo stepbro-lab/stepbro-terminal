@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.1.0-beta.32',
+    date: '2026-12-14',
+    headline: 'A shell ready the first time you open stepbro, Cmd+Backspace to clear the line on macOS, and claude mcp working in every session.',
+    changes: [
+      { kind: 'new', text: 'The first time you open stepbro terminal, a shell is ready in your home folder, as in other terminals, instead of asking you to choose a folder first. With no folder open, Use my home folder sits next to Choose folder.' },
+      { kind: 'new', text: 'On macOS, Cmd+Backspace deletes the line you are typing, in the shell and in Claude Code, Codex and the other agents, as it does in Terminal and iTerm2.' },
+      { kind: 'fixed', text: "claude mcp add, claude mcp list and the other claude commands work in stepbro's terminals. stepbro's own MCP settings used to swallow what came after them, so those commands failed." },
+      { kind: 'fixed', text: 'On Windows, clicking a link in a terminal no longer asks which app should open an about:blank link. Only web and email links leave stepbro.' },
+      { kind: 'fixed', text: 'With the window maximized or in full screen, the terminal cards keep their rounded corners.' },
+      { kind: 'improved', text: "On Windows, the sidebar that comes out from the left edge is easier to bring out: it opens as the pointer nears the edge, even when it stops on the window's border, and waits a second before folding away." }
+    ]
+  },
+  {
     version: '0.1.0-beta.31',
     date: '2026-11-22',
     headline: "Messages between agents that wait until you finish typing, and notifications with only stepbro's sound.",

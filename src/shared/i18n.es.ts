@@ -464,6 +464,20 @@ export const es: Record<string, string> = {
   '1 session open': '1 sesión abierta',
   '{n} sessions open': '{n} sesiones abiertas',
   'Get stepbro terminal': 'Descargar stepbro terminal',
+  'A shell ready the first time you open stepbro, Cmd+Backspace to clear the line on macOS, and claude mcp working in every session.':
+    'Una consola lista la primera vez que abres stepbro, Cmd+Borrar para borrar la línea en macOS, y claude mcp funcionando en todas las sesiones.',
+  'The first time you open stepbro terminal, a shell is ready in your home folder, as in other terminals, instead of asking you to choose a folder first. With no folder open, Use my home folder sits next to Choose folder.':
+    'La primera vez que abres stepbro terminal, tienes una consola lista en tu carpeta personal, como en otras terminales, en lugar de tener que elegir una carpeta primero. Sin ninguna carpeta abierta, Usar mi carpeta personal está junto a Elegir carpeta.',
+  'On macOS, Cmd+Backspace deletes the line you are typing, in the shell and in Claude Code, Codex and the other agents, as it does in Terminal and iTerm2.':
+    'En macOS, Cmd+Borrar borra la línea que estás escribiendo, en la consola y en Claude Code, Codex y los demás agentes, igual que en Terminal e iTerm2.',
+  "claude mcp add, claude mcp list and the other claude commands work in stepbro's terminals. stepbro's own MCP settings used to swallow what came after them, so those commands failed.":
+    'claude mcp add, claude mcp list y los demás comandos de claude funcionan en las terminales de stepbro. Los ajustes de MCP de stepbro se tragaban lo que venía después y esos comandos fallaban.',
+  'On Windows, clicking a link in a terminal no longer asks which app should open an about:blank link. Only web and email links leave stepbro.':
+    'En Windows, hacer clic en un enlace de la terminal ya no pregunta con qué aplicación abrir un enlace about:blank. Solo los enlaces web y de correo salen de stepbro.',
+  'With the window maximized or in full screen, the terminal cards keep their rounded corners.':
+    'Con la ventana maximizada o a pantalla completa, las tarjetas de las terminales mantienen sus esquinas redondeadas.',
+  "On Windows, the sidebar that comes out from the left edge is easier to bring out: it opens as the pointer nears the edge, even when it stops on the window's border, and waits a second before folding away.":
+    'En Windows, la barra lateral que sale desde el borde izquierdo es más fácil de sacar: se abre en cuanto el puntero se acerca al borde, aunque se quede en el marco de la ventana, y espera un segundo antes de recogerse.',
   "Messages between agents that wait until you finish typing, and notifications with only stepbro's sound.":
     'Mensajes entre agentes que esperan a que termines de escribir, y notificaciones con solo el sonido de stepbro.',
   'A message one agent sends another no longer gets mixed into what you are typing in that session: it waits until you send or clear your text, then goes in on its own.':
