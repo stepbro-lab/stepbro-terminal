@@ -10,6 +10,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.1.0-beta.33',
+    date: '2026-12-22',
+    headline: 'Codex, Claude Code and the other agents start on Windows when they are installed in a folder with spaces.',
+    changes: [
+      { kind: 'fixed', text: 'On Windows, an agent installed with npm in a folder with spaces, such as C:\\Program Files, or under a user name with a space, now starts. It used to end at once, saying that "C:\\Program" is not recognized.' }
+    ]
+  },
+  {
     version: '0.1.0-beta.32',
     date: '2026-12-14',
     headline: 'A shell ready the first time you open stepbro, Cmd+Backspace to clear the line on macOS, and claude mcp working in every session.',

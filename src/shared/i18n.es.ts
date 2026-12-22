@@ -464,6 +464,10 @@ export const es: Record<string, string> = {
   '1 session open': '1 sesión abierta',
   '{n} sessions open': '{n} sesiones abiertas',
   'Get stepbro terminal': 'Descargar stepbro terminal',
+  'Codex, Claude Code and the other agents start on Windows when they are installed in a folder with spaces.':
+    'Codex, Claude Code y los demás agentes arrancan en Windows aunque estén instalados en una carpeta con espacios.',
+  'On Windows, an agent installed with npm in a folder with spaces, such as C:\\Program Files, or under a user name with a space, now starts. It used to end at once, saying that "C:\\Program" is not recognized.':
+    'En Windows, un agente instalado con npm en una carpeta con espacios, como C:\\Program Files, o con un nombre de usuario que lleva un espacio, ya arranca. Antes se cerraba al momento diciendo que "C:\\Program" no se reconoce como un comando.',
   'A shell ready the first time you open stepbro, Cmd+Backspace to clear the line on macOS, and claude mcp working in every session.':
     'Una consola lista la primera vez que abres stepbro, Cmd+Borrar para borrar la línea en macOS, y claude mcp funcionando en todas las sesiones.',
   'The first time you open stepbro terminal, a shell is ready in your home folder, as in other terminals, instead of asking you to choose a folder first. With no folder open, Use my home folder sits next to Choose folder.':
