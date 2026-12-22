@@ -3,7 +3,8 @@ import path from 'node:path'
 
 export interface ResolvedCommand {
   file: string
-  argsPrefix: string[]
+  /** The .cmd or .bat that `file`, cmd.exe, has to run. */
+  batch?: string
 }
 
 const WIN_EXTS = ['.exe', '.cmd', '.bat', '.com']
@@ -39,6 +40,17 @@ export function findOnPath(
   return undefined
 }
 
+function quoteArg(arg: string): string {
+  const escaped = arg.replace(/(\\*)"/g, '$1$1\\"')
+  return arg === '' || /[\s&|<>^()]/.test(arg) ? `"${escaped.replace(/(\\+)$/, '$1$1')}"` : escaped
+}
+
+// With /s, cmd drops the first and last quote of what follows /c. Without a pair of its own around
+// the command, those are the ones that hold a path like C:\Program Files together.
+export function batchLine(file: string, args: string[]): string {
+  return `/d /s /c "${[file, ...args].map(quoteArg).join(' ')}"`
+}
+
 // ConPTY can't start .cmd/.bat shims directly, so they run through cmd.exe.
 export function resolveCommand(
   command: string,
@@ -48,7 +60,7 @@ export function resolveCommand(
   const file = findOnPath(command, env, platform)
   if (!file) return null
   if (platform === 'win32' && /\.(cmd|bat)$/i.test(file)) {
-    return { file: env['ComSpec'] || 'cmd.exe', argsPrefix: ['/d', '/s', '/c', file] }
+    return { file: env['ComSpec'] || 'cmd.exe', batch: file }
   }
-  return { file, argsPrefix: [] }
+  return { file }
 }

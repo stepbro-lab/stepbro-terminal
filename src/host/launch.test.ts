@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
-import { applyAgentWrap, findOnPath, isStepZdotdir, posixShellWithAgents, ptyEnv, resolveCommand, shellArgsWithAgents, substituteArgs, writeHooksSettings, writeMcpConfig, writeShims } from './launch'
+import { applyAgentWrap, batchLine, findOnPath, isStepZdotdir, posixShellWithAgents, ptyEnv, resolveCommand, shellArgsWithAgents, substituteArgs, writeHooksSettings, writeMcpConfig, writeShims } from './launch'
 
 let tmp: string
 beforeEach(() => {
@@ -209,7 +209,7 @@ describe('resolveCommand', () => {
     const r = resolveCommand('codex', { PATH: tmp, ComSpec: 'C:\\Windows\\system32\\cmd.exe' }, 'win32')
     expect(r).toEqual({
       file: 'C:\\Windows\\system32\\cmd.exe',
-      argsPrefix: ['/d', '/s', '/c', path.join(tmp, 'codex.cmd')]
+      batch: path.join(tmp, 'codex.cmd')
     })
   })
 
@@ -218,7 +218,7 @@ describe('resolveCommand', () => {
     fs.writeFileSync(path.join(tmp, 'claude.exe'), '')
     const r = resolveCommand('claude', { PATH: tmp }, 'win32')
     expect(r?.file).toBe(path.join(tmp, 'claude.exe'))
-    expect(r?.argsPrefix).toEqual([])
+    expect(r?.batch).toBeUndefined()
   })
 
   it('resolves plain names on posix and returns null when missing', () => {
@@ -237,6 +237,29 @@ describe('resolveCommand', () => {
     const f = path.join(tmp, 'tool.exe')
     fs.writeFileSync(f, '')
     expect(resolveCommand(f, {}, 'win32')?.file).toBe(f)
+  })
+})
+
+describe('batchLine', () => {
+  const mcp = 'mcp_servers.stepbro.url="http://127.0.0.1:1/mcp/a"'
+
+  it('keeps a path with spaces whole once cmd /s drops the outer quotes', () => {
+    const line = batchLine('C:\\Program Files\\nodejs\\codex.cmd', ['-c', mcp])
+    expect(line).toBe('/d /s /c ""C:\\Program Files\\nodejs\\codex.cmd" -c mcp_servers.stepbro.url=\\"http://127.0.0.1:1/mcp/a\\""')
+  })
+
+  it('quotes only what needs it', () => {
+    expect(batchLine('C:\\npm\\claude.cmd', ['--settings', 'C:\\R&D\\h.json', '', 'C:\\a b\\'])).toBe('/d /s /c "C:\\npm\\claude.cmd --settings "C:\\R&D\\h.json" "" "C:\\a b\\\\""')
+  })
+
+  it.runIf(process.platform === 'win32')('runs a shim in a folder with spaces', () => {
+    const dir = path.join(tmp, 'Program Files')
+    fs.mkdirSync(dir)
+    fs.writeFileSync(path.join(dir, 'args.js'), 'console.log(JSON.stringify(process.argv.slice(2)))')
+    fs.writeFileSync(path.join(dir, 'codex.cmd'), `@"${process.execPath}" "%~dp0args.js" %*\r\n`)
+    const args = ['-c', mcp, 'C:\\a b\\h.json']
+    const r = spawnSync(process.env['ComSpec'] || 'cmd.exe', [batchLine(path.join(dir, 'codex.cmd'), args)], { windowsVerbatimArguments: true, encoding: 'utf8' })
+    expect(JSON.parse(r.stdout)).toEqual(args)
   })
 })
 

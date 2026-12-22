@@ -325,7 +325,7 @@ export function posixShellWithAgents(file: string, args: string[], _w: AgentWrap
   return args
 }
 
-export { resolveCommand, findOnPath, type ResolvedCommand } from '@shared/resolveCommand'
+export { batchLine, resolveCommand, findOnPath, type ResolvedCommand } from '@shared/resolveCommand'
 
 // Inherited from a parent Claude Code, these make agents think they are nested sessions.
 const NESTED_AGENT_MARKERS = [

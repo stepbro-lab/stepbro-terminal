@@ -15,6 +15,7 @@ import {
   findOnPath,
   posixShellWithAgents,
   ptyEnv,
+  batchLine,
   resolveCommand,
   shellArgsWithAgents,
   substituteArgs,
@@ -868,8 +869,11 @@ export class SessionManager extends EventEmitter {
     let p: nodePty.IPty
     try {
       applyAgentWrap(env, wrap, this.opts.binDir)
-      const full = [...resolved.argsPrefix, ...args]
-      const shellArgs = process.platform === 'win32' ? shellArgsWithAgents(resolved.file, full, wrap, process.platform, env) : posixShellWithAgents(resolved.file, full, wrap, env, this.opts.binDir)
+      const shellArgs = resolved.batch
+        ? batchLine(resolved.batch, args)
+        : process.platform === 'win32'
+          ? shellArgsWithAgents(resolved.file, args, wrap, process.platform, env)
+          : posixShellWithAgents(resolved.file, args, wrap, env, this.opts.binDir)
       p = nodePty.spawn(resolved.file, shellArgs, {
         name: 'xterm-256color',
         cols: s.cols,
